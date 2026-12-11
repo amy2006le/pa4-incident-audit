@@ -71,4 +71,4 @@ def status_code(summary):
 
 def to_json(summary):
     """Return the summary as JSON text, with the keys in alphabetical order."""
-    return json.dumps(summary)
+    return json.dumps(summary, sort_keys=True)
