@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import linkwatch
 
-HOST = "127.0.0.1"
+HOST = "0.0.0.0"
 DATA_FILE = os.environ.get("DATA_FILE", "data/links.log")
 
 
