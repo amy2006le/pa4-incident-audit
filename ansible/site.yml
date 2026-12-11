@@ -1,0 +1,62 @@
+---
+- name: Deploy linkwatch to the web servers
+  hosts: webservers
+  tasks:
+    - name: Install Python
+      ansible.builtin.apt:
+        name: python3
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create the program folder and its data folder
+      ansible.builtin.file:
+        path: "{{ app_dir }}/data"
+        state: directory
+        mode: "0755"
+
+    - name: Copy linkwatch.py
+      ansible.builtin.copy:
+        src: ../linkwatch.py
+        dest: "{{ app_dir }}/linkwatch.py"
+        mode: "0644"
+      notify: Restart linkwatch
+
+    - name: Copy server.py
+      ansible.builtin.copy:
+        src: ../server.py
+        dest: "{{ app_dir }}/server.py"
+        mode: "0644"
+      notify: Restart linkwatch
+
+    - name: Copy the log file
+      ansible.builtin.copy:
+        src: ../data/links.log
+        dest: "{{ app_dir }}/data/links.log"
+        mode: "0644"
+
+    - name: Write the settings file from a template
+      ansible.builtin.template:
+        src: linkwatch.env.j2
+        dest: /etc/linkwatch.env
+        mode: "0644"
+      notify: Restart linkwatch
+
+    - name: Start linkwatch if it is not running
+      ansible.builtin.shell:
+        cmd: nohup python3 server.py > linkwatch.out 2>&1 &
+        chdir: "{{ app_dir }}"
+        creates: "{{ app_dir }}/linkwatch.out"
+
+    - name: Check that linkwatch answers with the seed
+      ansible.builtin.uri:
+        url: "http://localhost:{{ app_port }}/health"
+        return_content: true
+      register: health
+      failed_when: (seed | string) not in health.content
+
+  handlers:
+    - name: Restart linkwatch
+      ansible.builtin.shell:
+        cmd: pkill -f server.py; nohup python3 server.py > linkwatch.out 2>&1 &
+        chdir: "{{ app_dir }}"
