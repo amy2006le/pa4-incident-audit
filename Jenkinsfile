@@ -4,7 +4,7 @@ pipeline {
         SEED = '27'
     }
     triggers {
-        pollSCM('* * * *')
+        pollSCM('* * * * *')
     }
     stages {
         stage('Install') {
