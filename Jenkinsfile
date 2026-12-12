@@ -14,7 +14,7 @@ pipeline {
         }
         stage('Test') {
             steps {
-                sh 'pytest -q'
+                sh '.venv/bin/pytest -q'
             }
         }
         stage('Build image') {
