@@ -1,6 +1,6 @@
 ---
 - name: Deploy linkwatch to the web servers
-  hosts: webservers
+  hosts: web
   tasks:
     - name: Install Python
       ansible.builtin.apt:
